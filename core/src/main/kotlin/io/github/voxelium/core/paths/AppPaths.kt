@@ -5,6 +5,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Ported from VoxeliumCore/Paths/AppPaths.swift (zalithios e28b28b).
+ * Windows: [resolve] also rejects drive letters (`C:x`), `:` (alternate data streams) and
+ * Windows device names (`CON`, `NUL`, `COM1`…); the data root is DataRoot.default().
  */
 
 package io.github.voxelium.core.paths
@@ -82,9 +84,21 @@ class AppPaths(root: File, gameDir: File? = null) {
         if (components.any { it == ".." || it == "." } || relative.contains("\\") || relative.contains("\u0000")) {
             throw PathException.EscapesBase(relative)
         }
+        // Windows: "C:x" is relative to another drive's folder, "a:b" writes an alternate data
+        // stream, and CON/NUL/COM1… are devices whatever their folder or extension.
+        if (relative.contains(":") || components.any { isDeviceName(it) }) throw PathException.EscapesBase(relative)
         val normalizedBase = base.absoluteFile.normalize()
         val file = components.fold(normalizedBase) { dir, part -> File(dir, part) }.normalize()
         if (!file.path.startsWith(normalizedBase.path + File.separator)) throw PathException.EscapesBase(relative)
         return file
+    }
+
+    private fun isDeviceName(component: String): Boolean {
+        val stem = component.substringBefore('.').trimEnd(' ').uppercase()
+        return stem in DEVICE_NAMES || (stem.length == 4 && (stem.startsWith("COM") || stem.startsWith("LPT")) && stem[3] in "123456789")
+    }
+
+    private companion object {
+        val DEVICE_NAMES = setOf("CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$")
     }
 }

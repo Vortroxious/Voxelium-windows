@@ -6,6 +6,8 @@
  *
  * Ported from VoxeliumCore/Launch/LaunchPlanner.swift (zalithios e28b28b). LaunchIdentity is in
  * LaunchIdentity.kt.
+ * Windows: the classpath separator is `;` (File.pathSeparator) and the launcher name is
+ * "Voxelium for Windows".
  */
 
 package io.github.voxelium.core.launch
@@ -34,8 +36,10 @@ sealed class LaunchPlanException(message: String) : Exception(message) {
 class LaunchPlanner(
     val paths: AppPaths,
     val platform: RulePlatform = RulePlatform.DEFAULT,
-    val launcherName: String = "Voxelium",
-    val launcherVersion: String = "0.1.0"
+    val launcherName: String = "Voxelium for Windows",
+    val launcherVersion: String = "0.1.0",
+    /** `;` on Windows; a parameter so tests give the same result on any OS. */
+    val classpathSeparator: String = File.pathSeparator
 ) {
     data class Resolution(val width: Int, val height: Int)
 
@@ -60,7 +64,7 @@ class LaunchPlanner(
         // classpath is a second Minecraft that Forge 1.21's bootstrap trips over.
         if (includeClientJar) classpath.add(paths.clientJar(version.clientJarId))
 
-        val separator = ":"
+        val separator = classpathSeparator
         val vars = mutableMapOf(
             "auth_player_name" to identity.playerName,
             "auth_uuid" to identity.uuid,

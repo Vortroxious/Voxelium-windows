@@ -37,8 +37,13 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "io.github.voxelium.windows.MainKt"
-        jvmArgs += listOf("-Dfile.encoding=UTF-8")
+        // JNA (DPAPI, the title bar colours) calls native code; Java 24+ asks for that to be allowed.
+        jvmArgs += listOf("-Dfile.encoding=UTF-8", "--enable-native-access=ALL-UNNAMED")
 
+        // No ProGuard: it can't read newer JDKs' classes and strips what JNA and OkHttp reach by reflection.
+        buildTypes.release.proguard {
+            isEnabled.set(false)
+        }
         nativeDistributions {
             // An .exe installer (and, with createDistributable, a folder with Voxelium.exe).
             targetFormats(TargetFormat.Exe)
@@ -48,6 +53,10 @@ compose.desktop {
             vendor = "Voxelium contributors"
             licenseFile.set(rootProject.file("LICENSE"))
             modules("java.net.http", "jdk.crypto.ec", "java.management")
+            // Mac builds are only for checking the UI; jpackage on macOS refuses a version starting with 0.
+            macOS {
+                packageVersion = "1.0.0"
+            }
             windows {
                 perUserInstall = true
                 menuGroup = "Voxelium"

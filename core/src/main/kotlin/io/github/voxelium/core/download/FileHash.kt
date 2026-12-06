@@ -15,8 +15,13 @@ import java.security.MessageDigest
 
 object FileHash {
     /** Streams the file through SHA-1 (Mojang's integrity hash) in 1 MiB chunks. */
-    fun sha1(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-1")
+    fun sha1(file: File): String = digest(file, "SHA-1")
+
+    /** SHA-256 of a file (Java runtime archives). */
+    fun sha256(file: File): String = digest(file, "SHA-256")
+
+    private fun digest(file: File, algorithm: String): String {
+        val digest = MessageDigest.getInstance(algorithm)
         file.inputStream().use { input ->
             val buffer = ByteArray(1 shl 20)
             while (true) {

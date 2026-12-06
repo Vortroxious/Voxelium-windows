@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Ported from VoxeliumCore/Manifest/Rules.swift (zalithios e28b28b).
+ * Windows: evaluated as windows / x86_64 (RulePlatform.DEFAULT, current()).
  */
 
 package io.github.voxelium.core.manifest
@@ -37,9 +38,9 @@ data class Rule(
 /**
  * The platform that rules are evaluated against.
  *
- * Android and iOS have no Mojang OS key. ZalithLauncher2 evaluates rules as a non-osx platform
- * and replaces every `org.lwjgl` library with its own bundled LWJGL, so rules are evaluated as
- * `linux` on `aarch64` by default.
+ * Voxelium for Windows uses Mojang's own LWJGL and natives as shipped, so rules are evaluated
+ * as `windows` on `x86_64` (Windows 10/11 report `os.version` 10.0, which Mojang's
+ * `"version": "^10\\."` rule expects).
  */
 data class RulePlatform(
     val osName: String,
@@ -48,8 +49,33 @@ data class RulePlatform(
     val features: Map<String, Boolean> = emptyMap()
 ) {
     companion object {
-        /** Swift's `RulePlatform.iOSDefault`; the same on Android. */
-        val DEFAULT = RulePlatform(osName = "linux", osArch = "aarch64")
+        /** Windows 10/11 on x64, the platform Voxelium for Windows is built for. */
+        val DEFAULT = RulePlatform(osName = "windows", osArch = "x86_64", osVersion = "10.0")
+
+        /** The platform as Mojang names it, from Java's `os.name`, `os.arch` and `os.version`. */
+        fun current(
+            osName: String = System.getProperty("os.name") ?: "",
+            osArch: String = System.getProperty("os.arch") ?: "",
+            osVersion: String = System.getProperty("os.version") ?: ""
+        ): RulePlatform = RulePlatform(osName = mojangOs(osName), osArch = mojangArch(osArch), osVersion = osVersion)
+
+        /** "Windows 11" → "windows", "Mac OS X" → "osx", anything else → "linux". */
+        fun mojangOs(javaOsName: String): String {
+            val n = javaOsName.lowercase()
+            return when {
+                n.startsWith("windows") -> "windows"
+                n.startsWith("mac") || n.startsWith("darwin") -> "osx"
+                else -> "linux"
+            }
+        }
+
+        /** Java's "amd64" → "x86_64", "aarch64" stays, "x86"/"i386" → "x86". */
+        fun mojangArch(javaArch: String): String = when (javaArch.lowercase()) {
+            "amd64", "x86_64", "x64" -> "x86_64"
+            "aarch64", "arm64" -> "aarch64"
+            "x86", "i386", "i486", "i586", "i686" -> "x86"
+            else -> javaArch.lowercase()
+        }
     }
 }
 
@@ -82,11 +108,13 @@ object RuleEvaluator {
         return true
     }
 
-    /** Mojang uses `x86` for 32-bit Intel; treat x86/x64 aliases loosely. */
+    /** Mojang uses `x86` for 32-bit Intel only (it never matches x86_64); other aliases match loosely. */
     internal fun archMatches(ruleArch: String, arch: String): Boolean {
         if (ruleArch == arch) return true
         val aliases = mapOf(
             "x86" to setOf("x86", "i386", "i686"),
+            "x86_64" to setOf("x86_64", "amd64", "x64"),
+            "amd64" to setOf("x86_64", "amd64", "x64"),
             "arm64" to setOf("arm64", "aarch64"),
             "aarch64" to setOf("arm64", "aarch64")
         )

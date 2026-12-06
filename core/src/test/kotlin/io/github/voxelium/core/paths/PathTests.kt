@@ -79,3 +79,24 @@ class LoggerTests {
         }
     }
 }
+
+class WindowsPathTests {
+    @Test
+    fun rejectsDriveLettersStreamsAndDevices() {
+        TempDir().use { tmp ->
+            for (bad in listOf("C:x.jar", "C:/Windows/x.dll", "a/b.jar:stream", "CON", "a/nul.txt", "com1.jar", "LPT9", "aux .log")) {
+                assertThrows("should reject '$bad'", PathException::class.java) { tmp.paths.library(bad) }
+            }
+            // Ordinary names that only look similar are fine.
+            for (ok in listOf("console/a.jar", "com10.jar", "nullable/x.jar", "lptools.jar")) tmp.paths.library(ok)
+        }
+    }
+
+    @Test
+    fun dataRootIsLocalAppDataOnWindows() {
+        val win = DataRoot.default(mapOf("LOCALAPPDATA" to "C:\\Users\\steve\\AppData\\Local"), "Windows 11", "C:\\Users\\steve")
+        assertEquals(java.io.File("C:\\Users\\steve\\AppData\\Local", "Voxelium"), win)
+        assertEquals(java.io.File("/x/v"), DataRoot.default(mapOf("VOXELIUM_HOME" to "/x/v"), "Windows 11", "C:\\Users\\steve"))
+        assertEquals(java.io.File("/Users/me", ".voxelium-windows-dev"), DataRoot.default(emptyMap(), "Mac OS X", "/Users/me"))
+    }
+}

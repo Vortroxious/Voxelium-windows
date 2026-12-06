@@ -121,7 +121,8 @@ class ManifestTests {
 }
 
 class RuleTests {
-    private val linux = RulePlatform.DEFAULT
+    private val linux = RulePlatform(osName = "linux", osArch = "x86_64")
+    private val windows = RulePlatform.DEFAULT
 
     @Test
     fun noRulesAllows() = assertTrue(RuleEvaluator.allows(null, linux))
@@ -155,5 +156,24 @@ class RuleTests {
         val rules = listOf(Rule(Rule.Action.ALLOW, os = Rule.OS(name = "linux", version = "^6\\.")))
         assertFalse(RuleEvaluator.allows(rules, linux))
         assertTrue(RuleEvaluator.allows(rules, linux.copy(osVersion = "6.1.0")))
+    }
+
+    @Test
+    fun windowsIsTheDefault() {
+        assertEquals("windows", windows.osName)
+        assertEquals("x86_64", windows.osArch)
+        // Mojang's Windows 10 argument rule (os.name/os.version properties for old versions).
+        val win10 = listOf(Rule(Rule.Action.ALLOW, os = Rule.OS(name = "windows", version = "^10\\.")))
+        assertTrue(RuleEvaluator.allows(win10, windows))
+        // 32-bit only rule (-Xss1M on x86) doesn't match x64.
+        assertFalse(RuleEvaluator.allows(listOf(Rule(Rule.Action.ALLOW, os = Rule.OS(arch = "x86"))), windows))
+    }
+
+    @Test
+    fun currentPlatformFromJavaProperties() {
+        assertEquals(RulePlatform("windows", "x86_64", "10.0"), RulePlatform.current("Windows 11", "amd64", "10.0"))
+        assertEquals("osx", RulePlatform.current("Mac OS X", "aarch64", "26.0").osName)
+        assertEquals("x86", RulePlatform.mojangArch("i686"))
+        assertTrue(RuleEvaluator.archMatches("x86_64", "amd64"))
     }
 }

@@ -1,0 +1,57 @@
+# Voxelium for Windows: tests, the .exe installer and the portable zip, on a Windows x64 runner.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Tests
+        run: ./gradlew test --no-daemon
+
+      - name: Installer (.exe) and app folder
+        run: ./gradlew :app:packageReleaseExe :app:createReleaseDistributable --no-daemon
+
+      - name: Name the release files
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path gradle.properties -Pattern '^voxelium.version=(.+)$').Matches[0].Groups[1].Value.Trim()
+          New-Item -ItemType Directory -Force out | Out-Null
+          $exe = Get-ChildItem app/build/compose/binaries/main-release/exe/*.exe | Select-Object -First 1
+          Copy-Item $exe.FullName "out/Voxelium-Windows-$version-x64.exe"
+          Compress-Archive -Path app/build/compose/binaries/main-release/app/Voxelium -DestinationPath "out/Voxelium-Windows-$version-x64-portable.zip"
+          Get-ChildItem out | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Out-File -Encoding ascii "$($_.FullName).sha256"
+          }
+          Get-ChildItem out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: voxelium-windows
+          path: out/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-reports
+          path: "**/build/reports/tests/"
