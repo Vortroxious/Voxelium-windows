@@ -141,6 +141,23 @@ class GameProcessTests {
     }
 
     @Test
+    fun hidesTheAccessTokenInTheGameLog() = runBlocking {
+        TempDir().use { tmp ->
+            val token = "eyJhbGciOiJSUzI1NiJ9.secret-token-value"
+            // -Dtoken=… shows up in -XshowSettings:properties, as an old version's "(Session ID is token:…)" would.
+            val cmd = GameCommand(hostJava.executable, listOf("-Dvxl.session=token:$token:0123", "-XshowSettings:properties", "-version"), emptyMap(), tmp.dir)
+            val log = File(tmp.dir, "game.log")
+            val game = GameProcess(cmd, log, secrets = listOf(token))
+            game.start()
+            assertEquals(0, game.waitForExit())
+            val text = log.readText()
+            assertTrue(text.contains("vxl.session = token:<hidden>:0123"))
+            assertFalse(text.contains(token))
+            assertFalse(game.recentLines.any { it.contains(token) })
+        }
+    }
+
+    @Test
     fun terminateStopsTheGame() = runBlocking {
         TempDir().use { tmp ->
             val src = File(tmp.dir, "src/Sleep.java").apply { parentFile.mkdirs(); writeText("public class Sleep { public static void main(String[] a) throws Exception { System.out.println(\"up\"); Thread.sleep(60000); } }") }

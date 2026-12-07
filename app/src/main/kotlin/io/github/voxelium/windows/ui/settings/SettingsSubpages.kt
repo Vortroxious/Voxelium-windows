@@ -233,6 +233,7 @@ fun AboutPage(onBack: () -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("Voxelium", style = VXType.title, color = c.onSurface)
                         Text("Version ${AppInfo.version} for Windows", style = VXType.caption, color = c.onSurfaceVariant)
+                        Text("Build ${AppInfo.build}", style = VXType.caption, color = c.onSurfaceVariant)
                     }
                 }
                 Row(Modifier.vxPressable({ Desktop.browse("https://github.com/Vortroxious/Voxelium-launcher") }), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

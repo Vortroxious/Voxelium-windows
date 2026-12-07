@@ -100,9 +100,13 @@ object ArgFile {
 
 /**
  * A running game: its raw output goes to [logFile]; readable lines (log4j XML turned into
- * "[LEVEL] thread: message") go to `onLine` and [recentLines].
+ * "[LEVEL] thread: message") go to `onLine` and [recentLines]. Each of [secrets] (the access
+ * token) is replaced with `<hidden>` first: older versions print their session ID, and the
+ * log is a file players share when they ask for help.
  */
-class GameProcess(val command: GameCommand, val logFile: File) {
+class GameProcess(val command: GameCommand, val logFile: File, private val secrets: List<String> = emptyList()) {
+    private val hide = secrets.filter { it.length >= 8 }
+
     private val lock = Any()
     private val log4j = Log4jLines()
     private val tail = ArrayDeque<String>()
@@ -134,7 +138,7 @@ class GameProcess(val command: GameCommand, val logFile: File) {
                 p.inputStream.bufferedReader(Charsets.UTF_8).use { input ->
                     // Read raw lines so the log file keeps them as Java wrote them.
                     while (true) {
-                        val line = input.readLine() ?: break
+                        val line = hideSecrets(input.readLine() ?: break)
                         file.write((line + "\n").toByteArray(Charsets.UTF_8))
                         val shown = synchronized(lock) { log4j.feed(line).also { remember(it) } }
                         shown.forEach { onLine?.invoke(it) }
@@ -163,6 +167,8 @@ class GameProcess(val command: GameCommand, val logFile: File) {
         p.destroy()
         if (!p.waitFor(graceMillis, TimeUnit.MILLISECONDS)) p.destroyForcibly()
     }
+
+    private fun hideSecrets(line: String): String = hide.fold(line) { text, secret -> text.replace(secret, "<hidden>") }
 
     private fun remember(lines: List<String>) {
         tail.addAll(lines)

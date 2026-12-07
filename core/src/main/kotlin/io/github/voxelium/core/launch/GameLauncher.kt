@@ -111,7 +111,7 @@ class GameLauncher(
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HHmmss"))
         val gameLog = File(paths.logsDir, "game-${prepared.version.info.id}-$stamp.log")
         log.info("launch", "Starting ${prepared.version.info.id} on Java ${prepared.java.javaVersion}: ${prepared.command.redacted(prepared.secrets)}")
-        return GameProcess(prepared.command, gameLog).also { it.start(onLine) }
+        return GameProcess(prepared.command, gameLog, prepared.secrets).also { it.start(onLine) }
     }
 
     companion object {

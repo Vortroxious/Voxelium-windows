@@ -120,7 +120,7 @@ class LauncherModel(private val scope: CoroutineScope) {
             settings = settingsStore!!.load()
             installer = GameInstaller(p)
             paths = p
-            log.info("app", "Voxelium for Windows ${AppInfo.version} on ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")}), Java ${System.getProperty("java.version")}")
+            log.info("app", "Voxelium for Windows ${AppInfo.version} (build ${AppInfo.build}) on ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")}), Java ${System.getProperty("java.version")}")
             log.info("app", "Data directory: ${p.root}")
             refreshInstalled()
             scope.launch { loadManifest() }
@@ -357,6 +357,13 @@ class LauncherModel(private val scope: CoroutineScope) {
 }
 
 object AppInfo {
-    /** From the jar's manifest when packaged; "dev" when run from Gradle. */
-    val version: String = LauncherModel::class.java.`package`?.implementationVersion ?: System.getProperty("voxelium.version") ?: "dev"
+    private val stamp: java.util.Properties = java.util.Properties().also { props ->
+        AppInfo::class.java.getResourceAsStream("/io/github/voxelium/windows/build-stamp.properties")?.use { props.load(it) }
+    }
+
+    /** The version in gradle.properties, stamped into every build; "dev" only if the stamp is missing. */
+    val version: String = stamp.getProperty("version") ?: LauncherModel::class.java.`package`?.implementationVersion ?: "dev"
+
+    /** The commit the build came from ("+changes" when it had uncommitted edits) and when it was built. */
+    val build: String = listOfNotNull(stamp.getProperty("commit"), stamp.getProperty("built")).joinToString(", ").ifEmpty { "unknown build" }
 }
