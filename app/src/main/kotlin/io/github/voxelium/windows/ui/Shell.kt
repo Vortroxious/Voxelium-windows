@@ -62,6 +62,19 @@ import io.github.voxelium.windows.ui.design.motion
 import io.github.voxelium.windows.ui.design.motionEnabled
 import io.github.voxelium.windows.ui.design.vxPressable
 import io.github.voxelium.windows.ui.play.PlayPage
+import io.github.voxelium.windows.ui.install.InstallPage
+import io.github.voxelium.windows.ui.accounts.AccountsPage
+import io.github.voxelium.windows.ui.version.VersionPage
+import io.github.voxelium.windows.ui.settings.GameEndedSheet
+import io.github.voxelium.windows.ui.settings.SettingsPage
+import io.github.voxelium.windows.ui.settings.AppearanceSheet
+import io.github.voxelium.windows.ui.design.ToastHost
+import io.github.voxelium.windows.model.GameModel
+import io.github.voxelium.windows.model.InstalledVersion
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.delay
 
 /** The four places of the sidebar, in the iOS tab bar's order (Controls is iOS-only). */
 enum class AppTab(val title: String, val icon: ImageVector) {
@@ -74,12 +87,34 @@ enum class AppTab(val title: String, val icon: ImageVector) {
 private val ItemHeight = 36.dp
 private val ItemSpacing = 4.dp
 
-/** The sidebar and the selected page. */
+/** The sidebar and the selected page, with the window's toasts and the game-ended sheet. */
 @Composable
 fun Shell(tab: AppTab, onSelect: (AppTab) -> Unit) {
     val c = VX.colors
+    val app = LocalApp.current
+    // A version page pushed over Play (the Mac's NavigationStack).
+    var openVersion by remember { mutableStateOf<InstalledVersion?>(null) }
+    var gameEnded by remember { mutableStateOf<String?>(null) }
+    // A game that ran and then ended with an error gets the game-ended sheet; problems before
+    // it starts are shown on Play. A normal exit is a toast.
+    LaunchedEffect(app.game.state) {
+        val s = app.game.state
+        if (s is GameModel.State.Finished) {
+            if (s.ok) app.toasts.show("Minecraft closed")
+            else if (app.game.wasRunning) gameEnded = s.message
+        }
+    }
+    // For checking the UI in development: VXW_UI_TOAST="text" shows a toast at start.
+    LaunchedEffect(Unit) {
+        System.getenv("VXW_UI_TOAST")?.let { delay(1500); app.toasts.show(it) }
+    }
+    // VXW_UI_VERSION=<id> opens that version's page once it's listed.
+    LaunchedEffect(app.launcher.installed) {
+        val id = System.getenv("VXW_UI_VERSION") ?: return@LaunchedEffect
+        if (openVersion == null) app.launcher.installedVersions.firstOrNull { it.id == id }?.let { openVersion = it }
+    }
     Row(Modifier.fillMaxSize().background(c.background)) {
-        Sidebar(tab, onSelect)
+        Sidebar(tab) { t -> if (t == tab && t == AppTab.Play) openVersion = null; onSelect(t) }
         Box(Modifier.weight(1f).fillMaxHeight()) {
             AnimatedContent(
                 targetState = tab,
@@ -87,11 +122,37 @@ fun Shell(tab: AppTab, onSelect: (AppTab) -> Unit) {
                 label = "page",
             ) { t ->
                 when (t) {
-                    AppTab.Play -> PlayPage(onInstall = { onSelect(AppTab.Install) })
+                    AppTab.Play -> PlayStack(openVersion, onOpen = { openVersion = it }, onSelect = onSelect)
+                    AppTab.Install -> InstallPage()
+                    AppTab.Accounts -> AccountsPage()
+                    AppTab.Settings -> SettingsPage()
                     else -> Placeholder(t)
                 }
             }
+            ToastHost(app.toasts)
         }
+    }
+    gameEnded?.let { GameEndedSheet(it) { gameEnded = null } }
+    if (app.appearance.showPicker) AppearanceSheet { app.appearance.showPicker = false }
+}
+
+/** Play, with a version page pushed over it (sliding in from the right, like the Mac). */
+@Composable
+private fun PlayStack(open: InstalledVersion?, onOpen: (InstalledVersion?) -> Unit, onSelect: (AppTab) -> Unit) {
+    val motion = motionEnabled
+    AnimatedContent(
+        targetState = open,
+        contentKey = { it?.id },
+        transitionSpec = {
+            val forward = targetState != null
+            if (!motion) fadeIn(Motion.reduced()) togetherWith fadeOut(Motion.reduced())
+            else (slideInHorizontally(Motion.page()) { if (forward) it / 3 else -it / 3 } + fadeIn(Motion.page())) togetherWith
+                (slideOutHorizontally(Motion.page()) { if (forward) -it / 3 else it / 3 } + fadeOut(Motion.page()))
+        },
+        label = "play-stack",
+    ) { v ->
+        if (v == null) PlayPage(onInstall = { onSelect(AppTab.Install) }, onAccounts = { onSelect(AppTab.Accounts) }, onOpen = { onOpen(it) })
+        else VersionPage(v, onBack = { onOpen(null) })
     }
 }
 

@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -204,7 +205,7 @@ fun ToggleChip(title: String, selected: Boolean, drawSelection: Boolean = true, 
 
 /** The big accent action button (52 dp capsule). */
 @Composable
-fun PrimaryButton(text: String, modifier: Modifier = Modifier, height: Dp = 52.dp, enabled: Boolean = true, onClick: () -> Unit) {
+fun PrimaryButton(text: String, modifier: Modifier = Modifier, height: Dp = 52.dp, enabled: Boolean = true, leading: ImageVector? = null, onClick: () -> Unit) {
     val c = VX.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -221,13 +222,16 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, height: Dp = 52.d
             .pointerHoverIcon(PointerIcon.Hand),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = VXType.button, color = c.onPrimary)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (leading != null) Icon(leading, null, tint = c.onPrimary, modifier = Modifier.size(18.dp))
+            Text(text, style = VXType.button, color = c.onPrimary)
+        }
     }
 }
 
 /** An outlined secondary button (46 dp capsule). */
 @Composable
-fun OutlineButton(text: String, modifier: Modifier = Modifier, tint: Color = VX.colors.onSurface, height: Dp = 46.dp, onClick: () -> Unit) {
+fun OutlineButton(text: String, modifier: Modifier = Modifier, tint: Color = VX.colors.onSurface, height: Dp = 46.dp, leading: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) {
     val c = VX.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -237,14 +241,17 @@ fun OutlineButton(text: String, modifier: Modifier = Modifier, tint: Color = VX.
     val bg by animateColorAsState(if (pressed) c.surfaceHighest else if (hovering) c.surfaceHigh else c.surfaceHigh.copy(alpha = 0f), Motion.hover())
     val edge by animateColorAsState(if (hovering) c.primary.copy(alpha = 0.5f) else c.outline, Motion.hover())
     Box(
-        modifier.heightIn(min = height).scale(s).hoverable(interaction)
+        modifier.heightIn(min = height).scale(s).alpha(if (enabled) 1f else 0.5f).hoverable(interaction)
             .background(bg, CircleShape).border(1.dp, edge, CircleShape)
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .pointerHoverIcon(PointerIcon.Hand)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = VXType.bodyBold, color = tint)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (leading != null) Icon(leading, null, tint = tint, modifier = Modifier.size(15.dp))
+            Text(text, style = VXType.bodyBold, color = tint)
+        }
     }
 }
 

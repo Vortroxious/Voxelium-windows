@@ -26,3 +26,22 @@
 - **Release builds:** ProGuard is off (it can't read JDK 26 classes and strips what JNA and OkHttp use by reflection). jpackage on macOS refuses version 0.x, so Mac test builds say 1.0.0; Windows builds use `voxelium.version`.
 - **CI:** `.github/workflows/windows.yml` runs the tests on `windows-latest`, builds the installer and the app folder, and uploads `Voxelium-Windows-<ver>-x64.exe`, the portable zip and their `.sha256` files. Not run yet: the repo isn't on GitHub.
 - **Tests:** 173 run on the Mac, 2 skipped (network; DPAPI needs Windows), 0 failures. The packaged app (release build) starts on the Mac.
+
+## 2026-12-07: W2, the UI
+- **Pages, ported one to one from `Sources/VoxeliumMac`:** Play (account pill, banners, last-played card with LaunchButton and "…", installed rows, empty state, HeroBackdrop), Install (search, Releases/Snapshots, skeletons, the install sheet with loader tiles and build menu), Accounts, Settings (Game, Appearance with the 25 accents and Animations, Renderer, Diagnostics, Logs, About), the version page (Mods / Resource packs / Shader packs / Worlds / Settings tabs, pushed over Play), Browse (Modrinth, CurseForge with the key page, project sheets with version picker, dependency plan and install), Modpacks (search, detail, `.mrpack` import), the game-ended sheet and toasts.
+- **Models:** `LauncherModel`, `AccountModel`, `GameModel` + `LaunchFlow` + `ToastCenter` (`ui/App.kt` holds them as `AppModels`). Account tokens and the player's CurseForge key share one DPAPI secrets file (`AppModels.secrets`).
+- **Windows differences, on purpose:**
+  - No renderer choice anywhere (no chip on Play, no Renderer section on a version): Windows has one renderer, the graphics driver's own OpenGL. Settings → Renderer explains that no layer is needed.
+  - "Show in File Explorer" for "Show in Finder"; file pickers are Windows' own Open/Save dialogs (`platform/FilePicker.kt`); world import takes folders and `.zip` files in one chooser.
+  - Worlds: the Mac's share sheet becomes "Save as .zip…" (Save dialog, then File Explorer shows the file). Zips skip `session.lock`.
+  - The game-ended sheet offers "Show the logs in File Explorer" in place of Share. Each start writes its own `logs\game-<time>.log`.
+  - Sign-in: Live web sign-in in the browser plus a "paste the final address" step (no embedded browser yet).
+  - Modpacks: the Mac stacks a detail sheet on the list sheet; here the detail replaces the list inside one sheet, with Back.
+  - Right-click menus (`ContextMenuBox`) stand in for the Mac's `.contextMenu`; swipe-to-delete has no Windows equivalent.
+  - Shader footer: drops the Mac's "Apple's OpenGL 4.1 can't run compute shaders" line (Windows drivers can).
+  - The update check stays off until there is a Windows release channel (decided before W4). About's licence notices come with release builds.
+- **Project icons** (`FadingIcon`) load with `java.net.http` and decode with Skia (WebP works), cached for the session (400 pictures).
+- **Checked:** side-by-side with Voxelium for Mac on the same data, same window size (900×598) and accent, light and dark: `docs/screenshots/mac-vs-windows-{play,install,accounts,settings}-{light,dark}.jpg`. Layout, sizes, type and colours match; the differences are the ones above and the fonts (Inter vs SF Pro). The version page and Browse have no Mac launch hook, so they are shown in light and dark on their own: `windows-version-dark-light.jpg`, `windows-browse-dark-light.jpg`; Modrinth search, icons and modpack versions came from the live API. On a Mac the Compose window's title bar stays light even in dark mode; on Windows DWM colours it.
+- **Development hooks** (read only from the environment, for screenshots): `VXW_UI_TAB`, `VXW_UI_SETTINGS`, `VXW_UI_TOAST`, `VXW_UI_VERSION`, `VXW_UI_VERSION_TAB`, `VXW_UI_BROWSE`, `VXW_UI_MODPACKS`, `VXW_UI_MODPACK`, `VXW_UI_APPEARANCE`, `VXW_UI_WINDOW`.
+- **Not checked yet (W3, on the PC):** sign-in, installs, launching, File Explorer and the Open/Save dialogs, DPAPI, Mica/DWM colours, Windows' Animation effects switch.
+- **Tests:** 173 run on the Mac, 2 skipped, 0 failures; the app compiles with no errors.
