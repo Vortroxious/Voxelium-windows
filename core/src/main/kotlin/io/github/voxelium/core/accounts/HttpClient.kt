@@ -82,7 +82,7 @@ object HttpHeaders {
      * The app sets it at start with its version.
      */
     @Volatile
-    var userAgent: String = "Voxelium-Windows/0.1.0 (Minecraft launcher; github.com/Vortroxious)"
+    var userAgent: String = "Voxelium-Windows (Minecraft launcher; github.com/Vortroxious/Voxelium-windows)"
 }
 
 /** Percent-encodes everything except ASCII letters, digits and `-._~`. */

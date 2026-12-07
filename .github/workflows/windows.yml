@@ -1,4 +1,6 @@
 # Voxelium for Windows: tests, the .exe installer and the portable zip, on a Windows x64 runner.
+# A tag like v1.0 also makes a draft GitHub Release with those files; the maintainer reviews and
+# publishes it.
 name: Windows
 
 on:
@@ -17,23 +19,38 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The bundled runtime is jlinked from this JDK: the same Java 25 the W3 test builds ran on.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Tests
         run: ./gradlew test --no-daemon
 
+      - name: Check the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path gradle.properties -Pattern '^voxelium.version=(.+)$').Matches[0].Groups[1].Value.Trim()
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} doesn't match voxelium.version=$version" }
+
+      # The built-in CurseForge key comes from the repository secret CURSEFORGE_API_KEY (never on
+      # pull requests). Without it, the app asks players for their own key.
       - name: Installer (.exe) and app folder
+        env:
+          CURSEFORGE_API_KEY: ${{ github.event_name != 'pull_request' && secrets.CURSEFORGE_API_KEY || '' }}
         run: ./gradlew :app:packageReleaseExe :app:createReleaseDistributable --no-daemon
 
       - name: Name the release files
         shell: pwsh
         run: |
           $version = (Select-String -Path gradle.properties -Pattern '^voxelium.version=(.+)$').Matches[0].Groups[1].Value.Trim()
+          $stamp = Get-Content app/build/resources/main/io/github/voxelium/windows/build-stamp.properties
+          $key = if (Test-Path app/build/resources/main/curseforge-key.txt) { "built in" } else { "none (players enter their own)" }
+          $java = (Get-Content app/build/compose/binaries/main-release/app/Voxelium/runtime/release | Select-String '^JAVA_VERSION=').Line
           New-Item -ItemType Directory -Force out | Out-Null
           $exe = Get-ChildItem app/build/compose/binaries/main-release/exe/*.exe | Select-Object -First 1
           Copy-Item $exe.FullName "out/Voxelium-Windows-$version-x64.exe"
@@ -41,7 +58,10 @@ jobs:
           Get-ChildItem out | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$hash  $($_.Name)" | Out-File -Encoding ascii "$($_.FullName).sha256"
+            @("file=$($_.Name)", "size=$($_.Length)", "sha256=$hash") + $stamp + @("curseforge_key=$key", "runtime_$java", "runner=${{ runner.os }} ${{ runner.arch }}") |
+              Out-File -Encoding ascii "$($_.FullName).info"
           }
+          Copy-Item app/build/resources/main/THIRD_PARTY_NOTICES.txt out/THIRD_PARTY_NOTICES.txt
           Get-ChildItem out | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v7
@@ -55,3 +75,27 @@ jobs:
         with:
           name: test-reports
           path: "**/build/reports/tests/"
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: voxelium-windows
+          path: out
+
+      # A draft: nothing is public until the maintainer publishes it on GitHub.
+      - name: Draft the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          notes="docs/RELEASE_NOTES_${version}.md"
+          [ -f "$notes" ] || { echo "Missing $notes" >&2; exit 1; }
+          gh release create "$GITHUB_REF_NAME" --draft --title "Voxelium for Windows $version" --notes-file "$notes" out/*

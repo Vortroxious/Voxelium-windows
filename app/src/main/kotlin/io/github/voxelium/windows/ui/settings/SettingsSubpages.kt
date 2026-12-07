@@ -41,6 +41,11 @@ import androidx.compose.ui.unit.dp
 import io.github.voxelium.core.logging.LogEntry
 import io.github.voxelium.core.logging.LogLevel
 import io.github.voxelium.windows.model.AppInfo
+import io.github.voxelium.windows.ui.design.SwitchSetting
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Sync
+import io.github.voxelium.windows.model.UpdateModel
 import io.github.voxelium.windows.model.LogFiles
 import io.github.voxelium.windows.platform.Desktop
 import io.github.voxelium.windows.platform.MachineInfo
@@ -236,15 +241,42 @@ fun AboutPage(onBack: () -> Unit) {
                         Text("Build ${AppInfo.build}", style = VXType.caption, color = c.onSurfaceVariant)
                     }
                 }
-                Row(Modifier.vxPressable({ Desktop.browse("https://github.com/Vortroxious/Voxelium-launcher") }), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.vxPressable({ Desktop.browse(UpdateModel.REPOSITORY_URL) }), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Outlined.Code, null, tint = c.primary, modifier = Modifier.size(16.dp))
                     Text("Voxelium on GitHub", style = VXType.bodyLarge, color = c.primary)
                 }
             }
         }
         pageItem {
-            SettingsSection("Updates", footer = "The update check comes with Voxelium for Windows' first release. Nothing about you will be sent, and nothing is downloaded or installed by itself.") {
-                Text("Download new versions from the Releases page on GitHub.", style = VXType.bodyLarge, color = c.onSurface)
+            val updates = LocalApp.current.updates
+            SettingsSection("Updates", footer = "Voxelium asks GitHub once a day for the latest Windows release. Nothing about you is sent, and nothing is downloaded or installed by itself.") {
+                val checking = updates.status == UpdateModel.Status.Checking
+                Row(
+                    Modifier.vxPressable({ if (!checking) updates.check() }),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Outlined.Sync, null, tint = if (checking) c.onSurfaceVariant else c.primary, modifier = Modifier.size(16.dp))
+                    Text("Check for updates", style = VXType.bodyLarge, color = if (checking) c.onSurfaceVariant else c.primary)
+                }
+                when (val s = updates.status) {
+                    UpdateModel.Status.Idle -> Unit
+                    UpdateModel.Status.Checking -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(color = c.onSurfaceVariant, strokeWidth = 1.5.dp, modifier = Modifier.size(12.dp))
+                        Text("Checking GitHub…", style = VXType.body, color = c.onSurface)
+                    }
+                    is UpdateModel.Status.UpToDate -> Text("Voxelium is up to date.", style = VXType.body, color = c.onSurface)
+                    is UpdateModel.Status.Available -> Row(
+                        Modifier.vxPressable({ Desktop.browse(s.release.htmlUrl) }),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(Icons.Outlined.Download, null, tint = c.primary, modifier = Modifier.size(16.dp))
+                        Text("Voxelium ${s.release.version} is available", style = VXType.bodyLarge, color = c.primary)
+                    }
+                    is UpdateModel.Status.Failed -> Text("Couldn't check: ${s.reason}", style = VXType.body, color = c.error)
+                }
+                SwitchSetting("Check for updates automatically", checked = updates.automatic, onCheckedChange = updates::changeAutomatic)
             }
         }
         pageItem {

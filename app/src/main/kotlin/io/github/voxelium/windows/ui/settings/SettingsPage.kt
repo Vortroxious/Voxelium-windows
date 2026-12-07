@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import io.github.voxelium.windows.model.AppInfo
+import io.github.voxelium.windows.model.UpdateModel
 import io.github.voxelium.windows.ui.LocalApp
 import io.github.voxelium.windows.ui.design.Motion
 import io.github.voxelium.windows.ui.design.PageColumn
@@ -109,7 +110,10 @@ private fun SettingsList(open: (SettingsPageId) -> Unit) {
         pageItem { SettingsLink("Renderer", "Your graphics driver's OpenGL", Icons.Outlined.Memory) { open(SettingsPageId.Renderer) } }
         pageItem { SettingsLink("Diagnostics", "PC, Java runtimes and the data folder", Icons.Outlined.MonitorHeart) { open(SettingsPageId.Diagnostics) } }
         pageItem { SettingsLink("Logs", "What Voxelium and Minecraft wrote", Icons.AutoMirrored.Outlined.Article) { open(SettingsPageId.Logs) } }
-        pageItem { SettingsLink("About", "Voxelium ${AppInfo.version}, credits and licences", Icons.Outlined.Info) { open(SettingsPageId.About) } }
+        pageItem {
+            val available = (app.updates.status as? UpdateModel.Status.Available)?.release?.version
+            SettingsLink("About", if (available != null) "Voxelium $available is available" else "Voxelium ${AppInfo.version}, credits and licences", Icons.Outlined.Info) { open(SettingsPageId.About) }
+        }
     }
 }
 

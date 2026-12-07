@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.voxelium.core.accounts.HttpHeaders
 import io.github.voxelium.core.config.LauncherSettings
 import io.github.voxelium.core.config.SettingsStore
 import io.github.voxelium.core.content.ModpackException
@@ -116,6 +117,7 @@ class LauncherModel(private val scope: CoroutineScope) {
             val p = AppPaths(DataRoot.default())
             p.createLayout()
             log.attachFile(File(p.logsDir, "launcher.log"))
+            HttpHeaders.userAgent = "Voxelium-Windows/${AppInfo.version} (Minecraft launcher; github.com/Vortroxious/Voxelium-windows)"
             settingsStore = SettingsStore(p)
             settings = settingsStore!!.load()
             installer = GameInstaller(p)

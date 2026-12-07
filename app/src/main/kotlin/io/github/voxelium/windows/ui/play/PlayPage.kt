@@ -65,10 +65,12 @@ import io.github.voxelium.core.content.ContentManager
 import io.github.voxelium.core.content.ScreenshotFinder
 import io.github.voxelium.core.content.ShaderLaunchAdvice
 import io.github.voxelium.core.content.WorldManager
+import io.github.voxelium.windows.model.AppInfo
 import io.github.voxelium.windows.model.GameModel
 import io.github.voxelium.windows.model.InstalledVersion
 import io.github.voxelium.windows.model.LaunchFlow
 import io.github.voxelium.windows.model.LauncherModel
+import io.github.voxelium.windows.platform.Desktop
 import io.github.voxelium.windows.ui.LocalApp
 import io.github.voxelium.windows.ui.design.AlertButton
 import io.github.voxelium.windows.ui.design.Banner
@@ -194,9 +196,22 @@ private fun AccountPill(onAccounts: () -> Unit) {
 @Composable
 private fun Banners(failures: Int) {
     val app = LocalApp.current
+    val c = VX.colors
     val state = app.game.state
     val enter = slideInVertically(motion(Motion.content())) { -it / 2 } + expandVertically(motion(Motion.content())) + fadeIn(Motion.content())
     val exit = slideOutVertically(motion(Motion.content())) { -it / 2 } + shrinkVertically(motion(Motion.content())) + fadeOut(Motion.content())
+    val release = app.updates.banner
+    var lastRelease by remember { mutableStateOf(release) }
+    if (release != null) lastRelease = release
+    AnimatedVisibility(release != null, enter = enter, exit = exit) {
+        val r = release ?: lastRelease ?: return@AnimatedVisibility
+        Banner(BannerKind.Info, "Voxelium ${r.version} is available", "You have ${AppInfo.version}. Download the new version; your versions and worlds stay.") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text("Open the release", style = VXType.label.copy(fontWeight = FontWeight.Bold), color = c.primary, modifier = Modifier.vxPressable({ Desktop.browse(r.htmlUrl) }))
+                Text("Not now", style = VXType.label, color = c.onSurface, modifier = Modifier.vxPressable({ app.updates.dismiss(r) }))
+            }
+        }
+    }
     val progress = (state as? GameModel.State.Starting)?.message ?: (state as? GameModel.State.Running)?.message
     // Keeps the last text while the banner slides out.
     var lastProgress by remember { mutableStateOf("") }

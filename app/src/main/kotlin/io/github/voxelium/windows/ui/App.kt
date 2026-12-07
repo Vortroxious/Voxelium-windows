@@ -20,6 +20,7 @@ import io.github.voxelium.windows.model.AccountModel
 import io.github.voxelium.windows.model.GameModel
 import io.github.voxelium.windows.model.LaunchFlow
 import io.github.voxelium.windows.model.LauncherModel
+import io.github.voxelium.windows.model.UpdateModel
 import io.github.voxelium.windows.model.ToastCenter
 import io.github.voxelium.core.accounts.SecretStore
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +32,7 @@ class AppModels(scope: CoroutineScope) {
     val toasts = ToastCenter()
     val flow = LaunchFlow(scope, launcher, game, accounts)
     val appearance = AppearanceModel()
+    val updates = UpdateModel(scope)
     /** Account tokens and the player's CurseForge key: one DPAPI-encrypted file. */
     var secrets: SecretStore? = null; private set
 
@@ -42,6 +44,7 @@ class AppModels(scope: CoroutineScope) {
             secrets = store
             accounts.start(store)
         }
+        updates.checkIfDue()
     }
 }
 
