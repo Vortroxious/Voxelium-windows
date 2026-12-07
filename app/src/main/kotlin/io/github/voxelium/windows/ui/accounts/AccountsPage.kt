@@ -167,15 +167,26 @@ private fun SignInCard(accounts: AccountModel) {
                 PrimaryButton("Sign in with Microsoft", height = 48.dp, leading = Icons.Outlined.PersonAddAlt) { accounts.startSignIn { Desktop.browse(it) } }
             }
             is AccountModel.SignIn.Working -> Banner(BannerKind.Progress, s.text) { cancel() }
+            AccountModel.SignIn.InWindow -> Column(card, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CircularProgressIndicator(color = c.primary, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                    Text("Sign in in the Microsoft window", style = VXType.headline, color = c.onSurface)
+                }
+                Text(
+                    "Microsoft's sign-in page opened in a window of its own. Sign in there; Voxelium finishes by itself and closes the window.",
+                    style = VXType.caption, color = c.onSurfaceVariant,
+                )
+                cancel()
+            }
             AccountModel.SignIn.WaitingForAddress -> {
                 var address by remember { mutableStateOf("") }
                 Column(card, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Finish signing in", style = VXType.headline, color = c.onSurface)
                     Text(
-                        "Microsoft's page opened in your browser. Sign in there; it ends on a blank page. Copy that page's whole address from the address bar and paste it here.",
+                        "Microsoft's page opened in your browser. After you sign in, the browser may ask to open an app or keep loading: copy the whole address from the address bar and paste it here. Installing Microsoft Edge or Google Chrome lets Voxelium finish by itself.",
                         style = VXType.caption, color = c.onSurfaceVariant,
                     )
-                    VXTextField(address, { address = it }, "https://login.live.com/oauth20_desktop.srf?code=…", description = "The blank page's address", monospaced = true)
+                    VXTextField(address, { address = it }, "ms-xal-00000000402b5328://auth/?code=…", description = "The address after signing in", monospaced = true)
                     PrimaryButton("Finish sign-in", height = 48.dp, enabled = address.isNotBlank()) { accounts.submitAddress(address) }
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text("Open the page again", style = VXType.label, color = c.primary,

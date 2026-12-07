@@ -13,7 +13,7 @@ This is the first time Voxelium for Windows runs on Windows. The aim is to find 
    - If no window appears within about 20 seconds, double-click **`Voxelium (with console).bat`**
      instead. It shows what went wrong; take a photo or copy the text.
 3. Go to **Settings → About** and write down the **Build** line (for example
-   `5f6ac36b, 2026-12-07 09:14 UTC`). Every result below belongs to that build.
+   `1a2b3c4d, 2026-12-07 11:29 UTC`). Every result below belongs to that build.
 
 Your data goes to `%LOCALAPPDATA%\Voxelium` (paste that into File Explorer's address bar):
 `minecraft\` (games), `runtimes\` (Java), `logs\`, `config\`. Deleting the Voxelium folder there
@@ -27,7 +27,7 @@ or **doesn't work** (say what you saw).
 
 | # | Test | How |
 |---|------|-----|
-| 1 | **Sign in** | Accounts → Sign in with Microsoft. Microsoft's page opens in your browser. Sign in; it ends on a blank page. Copy that page's whole address and paste it into Voxelium, then Finish sign-in. Your Minecraft name should appear. |
+| 1 | **Sign in** | Accounts → Sign in with Microsoft. Microsoft's page opens in a small window of its own (it's Edge, with nothing of yours in it). Sign in there. The window closes by itself and your Minecraft name appears. Nothing to copy or paste. |
 | 2 | **Sign-in is kept** | Close Voxelium, start it again. You should still be signed in (the sign-in is stored encrypted with Windows' DPAPI). |
 | 3 | **Vanilla 1.21.11** | Install → 1.21.11 → Install. Then Play. Make a new world, walk around for a minute, Save and Quit. |
 | 4 | **Fabric + Sodium + Iris** | Install → 1.21.11 → Fabric → Install. Open the version (click its row on Play) → Mods → Modrinth → install **Sodium** and **Iris** (dependencies are added for you). Play: the video settings should show Sodium's pages. |
