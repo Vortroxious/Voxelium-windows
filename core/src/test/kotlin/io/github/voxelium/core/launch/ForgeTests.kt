@@ -160,7 +160,7 @@ class ForgeTests {
                 "arg --output", "arg $patched",
                 "arg --apply-patches", "arg ${patches.path}",
                 "arg --libs", "arg ${paths.gameDir.path}/libraries/",
-                "arg --neoform", "arg ${lib.path}/net/neoforged/neoform/1.20.1-2023/neoform-1.20.1-2023-mappings.tsrg.lzma",
+                "arg --neoform", "arg ${File(lib, "net/neoforged/neoform/1.20.1-2023/neoform-1.20.1-2023-mappings.tsrg.lzma").path}",
                 "arg --mcp", "arg 1.20.1-2023",
                 "out $patched 0123456789abcdef0123456789abcdef01234567",
                 "end"
