@@ -252,7 +252,9 @@ class MicrosoftAuth(
         /** login.live.com sends the browser back to this scheme with `?code=…`. */
         const val LIVE_CALLBACK_SCHEME = "ms-xal-00000000402b5328"
         const val LIVE_AUTHORIZE_URL = "https://login.live.com/oauth20_authorize.srf?client_id=$LIVE_CLIENT_ID" +
-            "&response_type=code&scope=$LIVE_SCOPE&redirect_url=$LIVE_REDIRECT"
+            "&response_type=code&scope=$LIVE_SCOPE&redirect_url=$LIVE_REDIRECT" +
+            // Ask which account every time, so a browser or Windows account can't be picked for the player.
+            "&prompt=select_account"
         internal const val LIVE_TOKEN = "https://login.live.com/oauth20_token.srf"
 
         /** The Live web sign-in flow. */

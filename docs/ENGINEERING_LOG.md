@@ -60,3 +60,7 @@
 - **Fallback:** without Edge or Chrome (or if the window can't start), the default browser opens with the paste box, now asking for the `ms-xal-…` address.
 - **Tests:** `SignInWindowTests` runs a headless Edge/Chrome against a local stand-in for login.live.com: an HTTP redirect, two redirects, a page script, a form post then a redirect, cancelling, and no profile left behind (skipped without a browser). 180 run on the Mac, 2 skipped, 0 failures.
 - **Not checked yet:** a real Microsoft sign-in through the window (only the player can sign in), and Edge on Windows.
+
+## 2026-12-07: W3, choosing the account
+- **Found on the PC:** Edge signed the sign-in window in with the Windows Microsoft account, and Microsoft's page went straight to "are you signing in to Minecraft Launcher?" with that account; the player couldn't pick the account that owns Java Edition.
+- **Fix:** the sign-in window is private (`--inprivate` in Edge, `--incognito` in Chrome), so it starts with no account, and the authorize URL asks for Microsoft's account picker (`prompt=select_account`; Microsoft serves the page normally with it, the picker itself only shows with a signed-in browser). `SignInWindowTests` pass in Incognito Chrome. 180 tests, 2 skipped, 0 failures. Edge on Windows not checked yet.

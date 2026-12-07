@@ -42,7 +42,9 @@ import java.util.concurrent.atomic.AtomicInteger
  * an address no browser on Windows can open: in the default browser the page just keeps loading.
  * So Voxelium opens Edge (on every Windows 10 and 11 PC) or Chrome as an app window with a fresh,
  * empty profile, watches it over the browser's DevTools connection (127.0.0.1 only, a port the
- * browser picks), and takes that address the moment Microsoft sends it. The player types their
+ * browser picks), and takes that address the moment Microsoft sends it. The window is private
+ * (InPrivate in Edge, Incognito in Chrome): Edge otherwise signs itself in with the Windows
+ * account and Microsoft's page uses that account without asking. The player types their
  * password only on Microsoft's own page; Voxelium reads nothing but page addresses. The profile is
  * deleted afterwards.
  */
@@ -50,6 +52,7 @@ class SignInWindow(
     private val browser: File,
     private val isCallback: (String) -> Boolean,
     private val headless: Boolean = false,
+    private val private: Boolean = true,
     private val log: (String) -> Unit = {},
 ) {
     sealed class Outcome {
@@ -79,6 +82,7 @@ class SignInWindow(
             addAll(listOf("--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-default-apps"))
             add("--window-size=520,720")
             if (headless) add("--headless=new")
+            if (private) add(if ("edge" in browser.path.lowercase()) "--inprivate" else "--incognito")
             add("--app=$BLANK_PAGE")
         }
         val process = ProcessBuilder(args).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()

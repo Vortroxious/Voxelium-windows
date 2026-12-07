@@ -27,7 +27,7 @@ or **doesn't work** (say what you saw).
 
 | # | Test | How |
 |---|------|-----|
-| 1 | **Sign in** | Accounts → Sign in with Microsoft. Microsoft's page opens in a small window of its own (it's Edge, with nothing of yours in it). Sign in there. The window closes by itself and your Minecraft name appears. Nothing to copy or paste. |
+| 1 | **Sign in** | Accounts → Sign in with Microsoft. Microsoft's page opens in a small private Edge window, asking which account: type the email of the account that owns Java Edition and sign in. The window closes by itself and your Minecraft name appears. Nothing to copy or paste. |
 | 2 | **Sign-in is kept** | Close Voxelium, start it again. You should still be signed in (the sign-in is stored encrypted with Windows' DPAPI). |
 | 3 | **Vanilla 1.21.11** | Install → 1.21.11 → Install. Then Play. Make a new world, walk around for a minute, Save and Quit. |
 | 4 | **Fabric + Sodium + Iris** | Install → 1.21.11 → Fabric → Install. Open the version (click its row on Play) → Mods → Modrinth → install **Sodium** and **Iris** (dependencies are added for you). Play: the video settings should show Sodium's pages. |
