@@ -64,3 +64,7 @@
 ## 2026-12-07: W3, choosing the account
 - **Found on the PC:** Edge signed the sign-in window in with the Windows Microsoft account, and Microsoft's page went straight to "are you signing in to Minecraft Launcher?" with that account; the player couldn't pick the account that owns Java Edition.
 - **Fix:** the sign-in window is private (`--inprivate` in Edge, `--incognito` in Chrome), so it starts with no account, and the authorize URL asks for Microsoft's account picker (`prompt=select_account`; Microsoft serves the page normally with it, the picker itself only shows with a signed-in browser). `SignInWindowTests` pass in Incognito Chrome. 180 tests, 2 skipped, 0 failures. Edge on Windows not checked yet.
+
+## 2026-12-07: W3 results
+- The player ran the whole W3 matrix on the PC (NVIDIA RTX 5070 Ti) with the portable build `7f5a7ea6`: sign-in, sign-in kept after a restart, vanilla 1.21.11, Fabric + Sodium + Iris with BSL and Complementary, NeoForge 1.21.1, Forge 1.20.1, 1.12.2, 1.8.9 and stopping the game. All reported as working and smooth. The logs weren't brought back, so `docs/COMPATIBILITY.md` marks them "works (reported)", not confirmed from logs.
+- The Windows integration checks (title bar, snap layouts, Animation effects, File Explorer, Open/Save dialogs, modpacks, CurseForge) weren't reported separately; they move to W4.

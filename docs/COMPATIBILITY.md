@@ -1,36 +1,42 @@
 # Voxelium for Windows: compatibility
 
-What has been tried on a real Windows PC, with which build. Results come only from runs on the
-PC with their logs; nothing here is filled in from expectations.
+What has been tried on a real Windows PC, with which build. Nothing here is filled in from
+expectations.
 
-**Result:** works · works with problems (described) · doesn't work (described) · not tested yet
+**Result:** works · works with problems (described) · doesn't work (described) · not tested yet.
+**Reported** means the player ran it and told us the result; its logs weren't checked.
+
+W3 (2026-12-07): the player ran the whole matrix on build `7f5a7ea6` and reported that every test
+works and runs smoothly. The logs weren't brought back, so none of this is confirmed from logs.
 
 ## The PC
 
 | | |
 |---|---|
-| Windows | not recorded yet |
+| Windows | not recorded (x64) |
 | CPU | not recorded yet |
-| Graphics card and driver | not recorded yet |
-| Voxelium build (Settings → About) | not recorded yet |
+| Graphics card and driver | NVIDIA GeForce RTX 5070 Ti (driver not recorded yet) |
+| Voxelium build (Settings → About) | `7f5a7ea6, 2026-12-07 12:03 UTC` (portable test build) |
 
 ## Sign-in and launching
 
 | # | Test | Result | Notes |
 |---|------|--------|-------|
-| 1 | Sign in with Microsoft (browser, paste the address) | not tested yet | |
-| 2 | Sign-in kept after a restart (DPAPI) | not tested yet | |
-| 3 | Vanilla 1.21.11 | not tested yet | |
-| 4 | Fabric 1.21.11 + Sodium + Iris | not tested yet | |
-| 5 | … with BSL Shaders | not tested yet | FPS: |
-| 6 | … with Complementary Reimagined | not tested yet | FPS: |
-| 7 | NeoForge 1.21.1 | not tested yet | |
-| 8 | Forge 1.20.1 | not tested yet | |
-| 9 | 1.12.2 (legacy natives, LWJGL 2) | not tested yet | |
-| 10 | 1.8.9 (legacy natives, LWJGL 2) | not tested yet | |
-| 11 | Stop the game (Ctrl+. / Stop Minecraft) | not tested yet | |
+| 1 | Sign in with Microsoft (private Edge sign-in window) | works (reported) | Builds before `57a11fe` kept loading after the password; before `7f5a7ea` Edge picked the Windows account. Both fixed. |
+| 2 | Sign-in kept after a restart (DPAPI) | works (reported) | |
+| 3 | Vanilla 1.21.11 | works (reported) | |
+| 4 | Fabric 1.21.11 + Sodium + Iris | works (reported) | |
+| 5 | … with BSL Shaders | works (reported) | Smooth on the RTX 5070 Ti; FPS not measured |
+| 6 | … with Complementary Reimagined | works (reported) | Smooth on the RTX 5070 Ti; FPS not measured |
+| 7 | NeoForge 1.21.1 | works (reported) | |
+| 8 | Forge 1.20.1 | works (reported) | |
+| 9 | 1.12.2 (legacy natives, LWJGL 2) | works (reported) | |
+| 10 | 1.8.9 (legacy natives, LWJGL 2) | works (reported) | |
+| 11 | Stop the game (Ctrl+. / Stop Minecraft) | works (reported) | |
 
 ## Windows integration
+
+Not reported separately in W3; to check during W4.
 
 | Test | Result | Notes |
 |------|--------|-------|
