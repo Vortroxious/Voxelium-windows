@@ -70,7 +70,7 @@ class PlannerTests {
             val items = GameFilePlanner(tmp.paths).installItems(VersionInfo.decode(Fixture.text("1.20.1")))
             assertEquals(50 + 3, items.size)
             assertEquals("0c3ec587af28e5a785c0b4a7b8a30f9a8f78f838", items.first { it.destination.name == "1.20.1.jar" }.sha1)
-            assertTrue(items.any { it.destination.path.endsWith("assets/indexes/5.json") })
+            assertTrue(items.any { it.destination.invariantSeparatorsPath.endsWith("assets/indexes/5.json") })
             assertTrue(items.all { it.destination.path.startsWith(tmp.paths.root.path) })
         }
     }
@@ -81,7 +81,7 @@ class PlannerTests {
             val items = GameFilePlanner(tmp.paths).assetItems(AssetIndex.decode(Fixture.text("assetindex-5")))
             assertEquals(3575, items.size)
             val hash = items.first().sha1!!
-            assertTrue(items.first().destination.path.endsWith("assets/objects/${hash.take(2)}/$hash"))
+            assertTrue(items.first().destination.invariantSeparatorsPath.endsWith("assets/objects/${hash.take(2)}/$hash"))
         }
     }
 

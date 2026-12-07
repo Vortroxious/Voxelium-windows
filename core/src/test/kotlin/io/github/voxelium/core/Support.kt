@@ -15,6 +15,8 @@ import io.github.voxelium.core.paths.AppPaths
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 object Fixture {
     fun text(name: String): String =
@@ -36,6 +38,32 @@ class TempDir : AutoCloseable {
     override fun close() {
         dir.deleteRecursively()
     }
+}
+
+/**
+ * Zips [items] (paths relative to [dir]; "." means everything in it) the way `zip -qr` does:
+ * deflated, with folder entries and `/` separators. Works on Windows, which has no zip command.
+ */
+fun zipTree(dir: File, out: File, items: List<String> = listOf(".")): File {
+    val base = dir.absoluteFile.normalize()
+    ZipOutputStream(out.outputStream().buffered()).use { zos ->
+        fun add(f: File) {
+            val name = f.relativeTo(base).invariantSeparatorsPath
+            if (f.isDirectory) {
+                if (name.isNotEmpty()) {
+                    zos.putNextEntry(ZipEntry("$name/"))
+                    zos.closeEntry()
+                }
+                f.listFiles()?.sortedBy { it.name }?.forEach { add(it) }
+            } else {
+                zos.putNextEntry(ZipEntry(name))
+                f.inputStream().use { it.copyTo(zos) }
+                zos.closeEntry()
+            }
+        }
+        items.forEach { add(File(base, it).absoluteFile.normalize()) }
+    }
+    return out
 }
 
 /** Scripted transport: each URL gets a queue of responses, consumed in order. */

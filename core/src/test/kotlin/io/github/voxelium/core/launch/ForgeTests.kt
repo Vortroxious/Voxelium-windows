@@ -14,6 +14,7 @@ import io.github.voxelium.core.Fixture
 import io.github.voxelium.core.MockTransport
 import io.github.voxelium.core.MockTransport.Response
 import io.github.voxelium.core.TempDir
+import io.github.voxelium.core.zipTree
 import io.github.voxelium.core.accounts.MockHttp
 import io.github.voxelium.core.accounts.OfflineIdentity
 import io.github.voxelium.core.download.DownloadManager
@@ -69,12 +70,6 @@ class ForgeTests {
         f.writeText(text)
     }
 
-    /** Zips the files under [dir] with /usr/bin/zip. */
-    private fun zip(dir: File, out: File) {
-        val p = ProcessBuilder("/usr/bin/zip", "-qr", out.path, ".").directory(dir).inheritIO().start()
-        assertEquals(0, p.waitFor())
-    }
-
     private fun downloader(t: MockTransport) =
         DownloadManager(transport = t, retry = RetryPolicy(maxAttempts = 1, baseDelay = Duration.ZERO), log = Logger(), sleep = {})
 
@@ -125,7 +120,7 @@ class ForgeTests {
             write("patches", "data/client.lzma", src)
             write(universal, "maven/net/neoforged/neoforge/20.4.1/neoforge-20.4.1-universal.jar", src)
             val jar = File(tmp.dir, "installer.jar")
-            zip(src, jar)
+            zipTree(src, jar)
             val jarData = jar.readBytes()
 
             // NeoForge-shaped files from Forge's Maven: NeoForge is not offered for 1.20.1, and the installer format is the same.

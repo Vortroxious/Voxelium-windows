@@ -88,7 +88,7 @@ class ModLoaderTests {
             val instance = tmp.paths.instanceDir(v.id)
             val plan = LaunchPlanner(tmp.paths).plan(v, OfflineIdentity.identity("Steve"), gameDirectory = instance)
             assertEquals("net.fabricmc.loader.impl.launch.knot.KnotClient", plan.mainClass)
-            assertTrue(plan.classpath.last().path.endsWith("versions/1.20.1/1.20.1.jar"))
+            assertTrue(plan.classpath.last().invariantSeparatorsPath.endsWith("versions/1.20.1/1.20.1.jar"))
             assertTrue(plan.jvmArguments.any { it.startsWith("-DFabricMcEmu=") })
             assertTrue(plan.jvmArguments.contains("-cp"))
             assertEquals(instance.path, plan.gameArguments[plan.gameArguments.indexOf("--gameDir") + 1])

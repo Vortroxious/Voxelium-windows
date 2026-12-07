@@ -27,8 +27,8 @@ class PathTests {
             p.createLayout()
             assertTrue(p.assetObjectsDir.isDirectory)
             assertTrue(p.library("com/mojang/x/1/x-1.jar").path.startsWith(p.librariesDir.path + File.separator))
-            assertTrue(p.assetObject("abcdef").path.endsWith("objects/ab/abcdef"))
-            assertTrue(p.clientJar("1.20.1").path.endsWith("versions/1.20.1/1.20.1.jar"))
+            assertTrue(p.assetObject("abcdef").invariantSeparatorsPath.endsWith("objects/ab/abcdef"))
+            assertTrue(p.clientJar("1.20.1").invariantSeparatorsPath.endsWith("versions/1.20.1/1.20.1.jar"))
         }
     }
 

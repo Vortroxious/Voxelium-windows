@@ -10,6 +10,7 @@
 package io.github.voxelium.core.content
 
 import io.github.voxelium.core.TempDir
+import io.github.voxelium.core.zipTree
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,13 +29,6 @@ class WorldManagerTests {
         File(world, "level.dat").writeText(level)
         File(world, "region/r.0.0.mca").writeBytes(ByteArray(10_000) { 7 })
         return world
-    }
-
-    /** Zips [items] (relative to [dir]) with /usr/bin/zip (deflated, with folder entries). */
-    private fun zip(items: List<String>, dir: File, out: File): File {
-        val p = ProcessBuilder(listOf("/usr/bin/zip", "-qr", out.path) + items).directory(dir).inheritIO().start()
-        assertEquals(0, p.waitFor())
-        return out
     }
 
     /** A stored (uncompressed) zip with arbitrary entry names, for paths `zip` won't write. */
@@ -100,14 +94,14 @@ class WorldManagerTests {
             val manager = WorldManager(File(tmp.dir, "game"))
 
             // level.dat at the top: the world is named after the zip.
-            val top = zip(listOf("."), File(src, "Creative"), File(tmp.dir, "My Creative.zip"))
+            val top = zipTree(File(src, "Creative"), File(tmp.dir, "My Creative.zip"))
             val a = manager.importZip(top)
             assertEquals("My Creative", a.name)
             assertEquals("creative", File(a.folder, "level.dat").readText())
             assertArrayEquals(ByteArray(10_000) { 7 }, File(a.folder, "region/r.0.0.mca").readBytes())
 
             // Inside a subfolder: named after that folder, files beside it are left out.
-            val nested = zip(listOf("Backups"), src, File(tmp.dir, "backup.zip"))
+            val nested = zipTree(src, File(tmp.dir, "backup.zip"), listOf("Backups"))
             val b = manager.importZip(nested)
             assertEquals("Island", b.name)
             assertEquals("island", File(b.folder, "level.dat").readText())

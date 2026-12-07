@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Tests
-        run: ./gradlew test --no-daemon
+        run: ./gradlew test --continue --no-daemon
 
       - name: Check the tag matches the version
         if: startsWith(github.ref, 'refs/tags/v')
