@@ -7,6 +7,6 @@ build/
 local.properties
 .DS_Store
 # The built-in CurseForge key: never in git
-Config/
+/Config/
 # macOS metadata files on the exFAT drive
 ._*
